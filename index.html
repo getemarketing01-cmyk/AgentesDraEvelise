@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ateliê Dra. Evelise Borin · Atendimento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;600&family=Playfair+Display:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--cafe:#231A16;--cacau:#4D352D;--rose:#B87A5E;--nude:#E9D6CF;--porc:#F7F1ED;--acc:#8E5840;--muted:#6E5A52;
+--serif:"Playfair Display",Georgia,serif;--sans:"Josefin Sans",system-ui,sans-serif;
+--wa:#008069;--wa-btn:#25D366;--wa-bg:#efeae2;--wa-out:#d9fdd3}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:var(--sans);background:var(--cafe);color:var(--porc)}
+.tela{position:fixed;inset:0;display:none}
+.tela.ativa{display:flex}
+
+/* Carregamento */
+#carregando{background:var(--cafe);align-items:center;justify-content:center;flex-direction:column;gap:22px}
+#carregando img{width:84px;animation:pulsar 1.6s ease-in-out infinite}
+#carregando .barra{width:140px;height:1px;background:rgba(184,122,94,.25);overflow:hidden}
+#carregando .barra i{display:block;height:100%;width:40%;background:var(--rose);animation:correr 1.2s ease-in-out infinite}
+#carregando p{font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:var(--nude);margin:0}
+@keyframes pulsar{50%{opacity:.45;transform:scale(.96)}}
+@keyframes correr{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
+
+/* KV */
+#kv{background:radial-gradient(120% 90% at 80% 10%,#4D352D 0%,#231A16 60%);align-items:center;justify-content:center;padding:6vw}
+.kv-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:6vw;align-items:center;max-width:1100px;width:100%}
+.kv-texto .logo{width:220px;margin-bottom:48px}
+.kv-texto .tag{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--rose)}
+.kv-texto h1{font-family:var(--serif);font-weight:400;font-size:clamp(38px,5vw,64px);line-height:1.05;margin:18px 0}
+.kv-texto h1 em{color:var(--nude)}
+.kv-texto p{color:#C9B3AA;font-weight:300;line-height:1.6;max-width:420px}
+.btn{display:inline-flex;align-items:center;gap:10px;border:0;cursor:pointer;font-family:var(--sans);font-size:13px;letter-spacing:.14em;text-transform:uppercase;padding:16px 26px;margin-top:28px;background:var(--rose);color:#fff;transition:background .2s}
+.btn:hover{background:var(--acc)}
+.kv-foto{position:relative}
+.kv-foto img{width:100%;aspect-ratio:4/5;object-fit:cover;filter:saturate(.9)}
+.kv-foto:after{content:"";position:absolute;inset:14px -14px -14px 14px;border:1px solid rgba(184,122,94,.5);z-index:-1}
+.rodape{position:absolute;bottom:18px;left:0;right:0;text-align:center;font-size:10px;letter-spacing:.25em;text-transform:uppercase;color:rgba(233,214,207,.45)}
+
+/* Palco do celular */
+.palco{background:radial-gradient(120% 90% at 80% 10%,#4D352D 0%,#231A16 60%);align-items:center;justify-content:center;gap:40px;padding:20px}
+.palco .lateral{max-width:300px}
+.palco .lateral img{width:160px;margin-bottom:24px}
+.palco .lateral h2{font-family:var(--serif);font-weight:400;font-size:30px;margin:0 0 12px}
+.palco .lateral h2 em{color:var(--nude)}
+.palco .lateral p{color:#C9B3AA;font-weight:300;line-height:1.6;font-size:15px}
+.link{background:none;border:1px solid rgba(184,122,94,.5);color:var(--nude);font-family:var(--sans);font-size:11px;letter-spacing:.2em;text-transform:uppercase;padding:10px 14px;cursor:pointer;margin:6px 6px 0 0}
+.celular{width:380px;height:min(780px,calc(100vh - 40px));background:#000;border-radius:44px;padding:12px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.ecra{width:100%;height:100%;border-radius:34px;overflow:hidden;display:flex;flex-direction:column;font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#111b21;position:relative}
+
+/* wa.me simulado */
+.wame{background:#fff;align-items:center;justify-content:flex-start;flex-direction:column;text-align:center;padding:40px 28px}
+.wame .wa-logo{display:flex;align-items:center;gap:8px;color:var(--wa);font-weight:700;font-size:20px;margin-bottom:56px}
+.wame .foto{width:96px;height:96px;border-radius:50%;object-fit:cover;margin-bottom:16px}
+.wame h3{margin:0 0 6px;font-size:20px;font-weight:600}
+.wame small{color:#667781}
+.wame .verif{color:#667781;font-size:13px;margin:14px 0 36px;line-height:1.5}
+.wa-btn{width:100%;border:0;border-radius:24px;padding:14px;background:var(--wa-btn);color:#fff;font-size:16px;font-weight:600;cursor:pointer}
+.wame .obs{margin-top:auto;font-size:12px;color:#8696a0}
+
+/* Chat WhatsApp */
+.wa-top{background:var(--wa);color:#fff;display:flex;align-items:center;gap:10px;padding:38px 12px 10px}
+.wa-top .voltar{font-size:22px;cursor:pointer;opacity:.9}
+.wa-top img{width:38px;height:38px;border-radius:50%;object-fit:cover}
+.wa-top b{display:block;font-size:16px;font-weight:600}
+.wa-top span{font-size:12px;opacity:.85}
+#mensagens{flex:1;overflow-y:auto;padding:12px 10px;display:flex;flex-direction:column;gap:4px;background:var(--wa-bg)}
+.msg{max-width:82%;padding:6px 8px 4px;border-radius:8px;font-size:14.5px;line-height:1.38;white-space:pre-wrap;box-shadow:0 1px .5px rgba(11,20,26,.13)}
+.msg .h{float:right;font-size:11px;color:#667781;margin:6px 0 -4px 10px}
+.lead{align-self:flex-end;background:var(--wa-out)}
+.agente{align-self:flex-start;background:#fff}
+.aviso{align-self:center;background:#ffeecd;color:#54656f;font-size:12px;text-align:center;border-radius:8px;padding:5px 10px;margin:6px 0}
+.dig{font-style:italic;color:#667781}
+.wa-form{display:flex;gap:6px;padding:8px;background:var(--wa-bg)}
+.wa-form input{flex:1;border:0;border-radius:22px;padding:11px 14px;font-size:15px;outline:none}
+.wa-form button{width:44px;height:44px;border:0;border-radius:50%;background:var(--wa);color:#fff;font-size:18px;cursor:pointer}
+.wa-form button:disabled{opacity:.5}
+
+/* Painel de teste */
+#painel{position:fixed;top:0;right:0;width:360px;height:100%;background:var(--porc);color:var(--cafe);padding:20px;overflow-y:auto;transform:translateX(100%);transition:transform .25s;z-index:5;font-size:13px}
+#painel.aberto{transform:none}
+#painel h4{font-family:var(--serif);font-weight:400;font-size:20px;margin:0 0 12px}
+#painel label{display:block;margin-top:10px;font-weight:600}
+#painel input{width:100%;padding:6px;margin-top:4px;border:1px solid var(--nude)}
+.selo{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--nude);font-weight:600}
+.resumo{background:#fff;padding:10px;margin:12px 0;line-height:1.45}
+pre{background:var(--cafe);color:var(--nude);padding:10px;font-size:11.5px;overflow-x:auto}
+@media(max-width:900px){.kv-grid{grid-template-columns:1fr}.kv-foto{display:none}.palco .lateral{display:none}.celular{width:100%;height:100%;border-radius:0;padding:0}.ecra{border-radius:0}.palco{padding:0}}
+</style>
+</head>
+<body>
+
+<section id="carregando" class="tela ativa">
+  <img src="logo/02-monograma-EB_rosegold.svg" alt="EB">
+  <div class="barra"><i></i></div>
+  <p>Ateliê Facial · Dra. Evelise Borin</p>
+</section>
+
+<section id="kv" class="tela">
+  <div class="kv-grid">
+    <div class="kv-texto">
+      <img class="logo" src="logo/01-logo-principal_branco.svg" alt="Ateliê Facial Dra. Evelise Borin">
+      <div class="tag">Odontologia que planeja · preserva · transforma</div>
+      <h1>Sorriso não se compra.<br><em>Se planeja.</em></h1>
+      <p>Conte para a nossa equipe o que você procura. A gente organiza tudo para a sua consulta de diagnóstico.</p>
+      <button class="btn" id="irWame">Iniciar conversa no WhatsApp</button>
+    </div>
+    <div class="kv-foto"><img src="img/dra-retrato.webp" alt="Dra. Evelise Borin"></div>
+  </div>
+  <div class="rodape">Aracati Office · Sala 1411 · Imperatriz–MA · CRO-MA 4061</div>
+</section>
+
+<section id="palco" class="tela palco">
+  <div class="lateral">
+    <img src="logo/01-logo-principal_branco.svg" alt="">
+    <h2>Atendimento <em>no WhatsApp</em></h2>
+    <p>Ambiente de teste do agente de triagem. Converse como se fosse um paciente.</p>
+    <button class="link" id="novaConversa">Nova conversa</button>
+    <button class="link" id="abrirPainel">Ver triagem</button>
+    <button class="link" id="voltarKv">Voltar ao site</button>
+  </div>
+  <div class="celular"><div class="ecra">
+    <div id="telaWame" class="ecra wame" style="display:flex">
+      <div class="wa-logo">● WhatsApp</div>
+      <img class="foto" src="img/dra-retrato.webp" alt="">
+      <h3>Ateliê Dra. Evelise Borin</h3>
+      <small>Conta comercial</small>
+      <div class="verif">Odontologia estética e reabilitação oral<br>Imperatriz–MA</div>
+      <button class="wa-btn" id="iniciarChat">Iniciar conversa</button>
+      <div class="obs">Simulação · nenhuma mensagem é enviada ao WhatsApp real</div>
+    </div>
+    <div id="telaChat" class="ecra" style="display:none">
+      <div class="wa-top">
+        <span class="voltar" id="voltarWame">←</span>
+        <img src="img/dra-retrato.webp" alt="">
+        <div><b>Ateliê Dra. Evelise Borin</b><span id="statusTopo">online</span></div>
+      </div>
+      <div id="mensagens"></div>
+      <form class="wa-form" id="formulario">
+        <input id="entrada" placeholder="Mensagem" autocomplete="off" required>
+        <button id="enviar" type="submit">➤</button>
+      </form>
+    </div>
+  </div></div>
+</section>
+
+<aside id="painel">
+  <button class="link" id="fecharPainel" style="float:right;color:var(--cafe)">Fechar</button>
+  <h4>Triagem</h4>
+  Status: <span class="selo" id="selo">aguardando</span>
+  <div class="resumo" id="resumo">O resumo para a recepção aparece aqui.</div>
+  <pre id="json">{}</pre>
+  <label>Nome do perfil (vazio = agente pergunta)<input id="cfgNome"></label>
+  <label>Telefone<input id="cfgTelefone" value="99 99999-0000"></label>
+  <label>Origem<input id="cfgOrigem" value="anúncio do Instagram"></label>
+</aside>
+
+<script>
+const WEBHOOK_URL='https://getemarketing.app.n8n.cloud/webhook/triagem-evelise';
+const BOAS_VINDAS='Olá! Que bom ter você aqui no Ateliê Dra. Evelise Borin ✨';
+const $=id=>document.getElementById(id);
+let sessionId=novaSessao();
+function novaSessao(){return 'web-'+(crypto.randomUUID?crypto.randomUUID():Date.now()+Math.random().toString(16).slice(2))}
+function mostrar(id){document.querySelectorAll('.tela').forEach(t=>t.classList.toggle('ativa',t.id===id))}
+function hora(){return new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}
+function add(txt,tipo){const d=document.createElement('div');d.className=tipo==='aviso'?'aviso':'msg '+tipo;d.textContent=txt;
+  if(tipo!=='aviso'){const h=document.createElement('span');h.className='h';h.textContent=hora();d.appendChild(h)}
+  $('mensagens').appendChild(d);$('mensagens').scrollTop=1e9;return d}
+function resetChat(){sessionId=novaSessao();$('mensagens').innerHTML='';$('selo').textContent='aguardando';$('resumo').textContent='O resumo para a recepção aparece aqui.';$('json').textContent='{}';
+  add('Mensagem automática de boas-vindas','aviso');add(BOAS_VINDAS,'agente')}
+function abrirWame(){$('telaWame').style.display='flex';$('telaChat').style.display='none'}
+function abrirChat(){$('telaWame').style.display='none';$('telaChat').style.display='flex';if(!$('mensagens').children.length)resetChat();$('entrada').focus()}
+
+setTimeout(()=>mostrar('kv'),1800);
+$('irWame').onclick=()=>{mostrar('palco');abrirWame()};
+$('iniciarChat').onclick=abrirChat;
+$('voltarWame').onclick=abrirWame;
+$('voltarKv').onclick=()=>mostrar('kv');
+$('novaConversa').onclick=()=>{resetChat();abrirChat()};
+$('abrirPainel').onclick=()=>$('painel').classList.add('aberto');
+$('fecharPainel').onclick=()=>$('painel').classList.remove('aberto');
+
+$('formulario').onsubmit=async e=>{
+  e.preventDefault();const txt=$('entrada').value.trim();if(!txt)return;
+  add(txt,'lead');$('entrada').value='';$('enviar').disabled=true;$('statusTopo').textContent='digitando…';
+  const dig=add('digitando…','agente dig');
+  try{
+    const r=await fetch(WEBHOOK_URL,{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({sessionId,mensagem:txt,nome_whatsapp:$('cfgNome').value.trim(),telefone:$('cfgTelefone').value.trim(),origem:$('cfgOrigem').value.trim()})});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const d=await r.json();dig.remove();
+    if(d.resposta_whatsapp)add(d.resposta_whatsapp,'agente');
+    const st=d.status||'em_andamento';$('selo').textContent=st;
+    $('resumo').textContent=(d.triagem&&d.triagem.resumo_para_atendente)||'Triagem em andamento.';
+    $('json').textContent=JSON.stringify(d,null,2);
+    if(st!=='em_andamento')add('Triagem encerrada ('+st+'). Use "Nova conversa" para testar de novo.','aviso');
+  }catch(err){dig.remove();add('Não consegui falar com o agente ('+err.message+').','aviso')}
+  finally{$('enviar').disabled=false;$('statusTopo').textContent='online';$('entrada').focus()}
+};
+</script>
+</body>
+</html>
