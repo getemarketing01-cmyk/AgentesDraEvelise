@@ -183,7 +183,8 @@ function add(txt,tipo){const d=document.createElement('div');d.className=tipo===
   $('mensagens').appendChild(d);$('mensagens').scrollTop=1e9;return d}
 function resetChat(){sessionId=novaSessao();primeira=true;$('mensagens').innerHTML='';$('selo').textContent='aguardando';$('resumo').textContent='O resumo para a recepção aparece aqui.';$('json').textContent='{}';
   if(modo==='triagem'){add('Mensagem automática de boas-vindas','aviso');add(BOAS_VINDAS,'agente')}
-  else{add('Disparo automático da etapa '+$('fEtapa').value,'aviso');enviar('[INICIAR ETAPA]',false)}}
+  else{add('Mensagem automática de acompanhamento','aviso');add(abertura(),'agente')}}
+function abertura(){return 'Olá '+($('fNome').value.trim()||'')+'! Aqui é a assistente do Ateliê Dra. Evelise Borin. A Dra. pediu para a gente acompanhar como você está depois de ontem. Como você está se sentindo hoje? 🤍'}
 function abrirChat(m){if(m&&m!==modo){modo=m;$('mensagens').innerHTML=''}
   $('cfgTriagem').style.display=modo==='triagem'?'block':'none';$('cfgFollow').style.display=modo==='follow'?'block':'none';
   mostrar('palco');if(!$('mensagens').children.length)resetChat();$('entrada').focus()}
@@ -198,7 +199,7 @@ $('abrirPainel').onclick=()=>$('painel').classList.add('aberto');
 $('fecharPainel').onclick=()=>$('painel').classList.remove('aberto');
 
 $('formulario').onsubmit=e=>{e.preventDefault();const txt=$('entrada').value.trim();if(!txt)return;$('entrada').value='';enviar(txt,true)};
-function corpo(txt){if(modo==='follow')return{sessionId,mensagem:txt,etapa:$('fEtapa').value,dias_desde_procedimento:String(DIAS[$('fEtapa').value]),nome:$('fNome').value,procedimento:$('fProc').value,detalhes_procedimento:$('fDet').value,usa_placa:$('fPlaca').value,orientacoes_pos:$('fOri').value,google_review_link:$('fLink').value};
+function corpo(txt){if(modo==='follow')return{sessionId,mensagem:(primeira?'[Contexto: a mensagem automática de abertura já foi enviada ao paciente: "'+abertura()+'". Não repita a abertura. A resposta do paciente vem a seguir.]\n':'')+txt,etapa:$('fEtapa').value,dias_desde_procedimento:String(DIAS[$('fEtapa').value]),nome:$('fNome').value,procedimento:$('fProc').value,detalhes_procedimento:$('fDet').value,usa_placa:$('fPlaca').value,orientacoes_pos:$('fOri').value,google_review_link:$('fLink').value};
   return{sessionId,mensagem:(primeira?'[Contexto: a mensagem automática de boas-vindas já perguntou "Como posso te chamar?". A resposta do lead vem a seguir.]\n':'')+txt,nome_whatsapp:$('cfgNome').value.trim(),telefone:$('cfgTelefone').value.trim(),origem:$('cfgOrigem').value.trim()}}
 async function enviar(txt,mostra){
   if(mostra)add(txt,'lead');$('enviar').disabled=true;$('statusTopo').textContent='digitando…';
