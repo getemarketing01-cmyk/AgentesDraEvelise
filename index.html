@@ -95,7 +95,7 @@ body{font-family:var(--sans);background:var(--cafe);color:var(--porc)}
 #painel.aberto{transform:none}
 #painel h4{font-family:var(--serif);font-weight:400;font-size:20px;margin:0 0 12px}
 #painel label{display:block;margin-top:10px;font-weight:600}
-#painel input{width:100%;padding:6px;margin-top:4px;border:1px solid var(--nude)}
+#painel input,#painel select{width:100%;padding:6px;margin-top:4px;border:1px solid var(--nude)}
 .selo{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--nude);font-weight:600}
 .resumo{background:#fff;padding:10px;margin:12px 0;line-height:1.45}
 pre{background:var(--cafe);color:var(--nude);padding:10px;font-size:11.5px;overflow-x:auto}
@@ -117,7 +117,7 @@ pre{background:var(--cafe);color:var(--nude);padding:10px;font-size:11.5px;overf
     <div class="tag">Agentes de automação</div>
     <p class="lt-sub">Os assistentes que cuidam do atendimento do Ateliê. Toque para testar.</p>
     <button class="lt-item" id="irChat"><span>01</span><b>Triagem de leads no WhatsApp</b><i>Testar →</i></button>
-    <div class="lt-item off"><span>02</span><b>Follow-up pós-procedimento</b><i>Em breve</i></div>
+    <button class="lt-item" id="irFollow"><span>02</span><b>Follow-up pós-procedimento</b><i>Testar →</i></button>
   </div>
   <div class="rodape">Getê Marketing · para Dra. Evelise Borin</div>
 </section>
@@ -153,13 +153,24 @@ pre{background:var(--cafe);color:var(--nude);padding:10px;font-size:11.5px;overf
   Status: <span class="selo" id="selo">aguardando</span>
   <div class="resumo" id="resumo">O resumo para a recepção aparece aqui.</div>
   <pre id="json">{}</pre>
-  <label>Nome do perfil (vazio = agente pergunta)<input id="cfgNome"></label>
+  <div id="cfgTriagem"><label>Nome do perfil (vazio = agente pergunta)<input id="cfgNome"></label>
   <label>Telefone<input id="cfgTelefone" value="99 99999-0000"></label>
-  <label>Origem<input id="cfgOrigem" value="anúncio do Instagram"></label>
+  <label>Origem<input id="cfgOrigem" value="anúncio do Instagram"></label></div>
+  <div id="cfgFollow" style="display:none">
+  <label>Etapa<select id="fEtapa"><option>D1</option><option>D3</option><option selected>D7</option><option>D15</option><option>D30</option><option>D90</option><option>D180</option></select></label>
+  <label>Nome<input id="fNome" value="Mariana"></label>
+  <label>Procedimento<select id="fProc"><option>lentes_laminados</option><option>troca_laser</option><option>implante</option><option>gengivectomia</option><option>clareamento</option><option>reabilitacao</option></select></label>
+  <label>Detalhes<input id="fDet" value="10 lentes superiores"></label>
+  <label>Usa placa<select id="fPlaca"><option>sim</option><option>nao</option><option>nao_se_aplica</option></select></label>
+  <label>Orientações pós<input id="fOri" value=""></label>
+  <label>Link Google<input id="fLink" value="https://g.page/r/ateliê-exemplo/review"></label>
+  <p style="font-size:12px">Mude os dados e clique em "Nova conversa" para começar a etapa.</p></div>
 </aside>
 
 <script>
-const WEBHOOK_URL='https://getemarketing.app.n8n.cloud/webhook/triagem-evelise';
+const URLS={triagem:'https://getemarketing.app.n8n.cloud/webhook/triagem-evelise',follow:'https://getemarketing.app.n8n.cloud/webhook/followup-evelise'};
+let modo='triagem';
+const DIAS={D1:1,D3:3,D7:7,D15:15,D30:30,D90:90,D180:180};
 const BOAS_VINDAS='Olá! Que bom ter você aqui no Ateliê Dra. Evelise Borin ✨\nComo posso te chamar?';
 let primeira=true;
 const $=id=>document.getElementById(id);
@@ -171,34 +182,39 @@ function add(txt,tipo){const d=document.createElement('div');d.className=tipo===
   if(tipo!=='aviso'){const h=document.createElement('span');h.className='h';h.textContent=hora();d.appendChild(h)}
   $('mensagens').appendChild(d);$('mensagens').scrollTop=1e9;return d}
 function resetChat(){sessionId=novaSessao();primeira=true;$('mensagens').innerHTML='';$('selo').textContent='aguardando';$('resumo').textContent='O resumo para a recepção aparece aqui.';$('json').textContent='{}';
-  add('Mensagem automática de boas-vindas','aviso');add(BOAS_VINDAS,'agente')}
-function abrirChat(){mostrar('palco');if(!$('mensagens').children.length)resetChat();$('entrada').focus()}
+  if(modo==='triagem'){add('Mensagem automática de boas-vindas','aviso');add(BOAS_VINDAS,'agente')}
+  else{add('Disparo automático da etapa '+$('fEtapa').value,'aviso');enviar('[INICIAR ETAPA]',false)}}
+function abrirChat(m){if(m&&m!==modo){modo=m;$('mensagens').innerHTML=''}
+  $('cfgTriagem').style.display=modo==='triagem'?'block':'none';$('cfgFollow').style.display=modo==='follow'?'block':'none';
+  mostrar('palco');if(!$('mensagens').children.length)resetChat();$('entrada').focus()}
 
 setTimeout(()=>mostrar('kv'),1800);
-$('irChat').onclick=abrirChat;
+$('irChat').onclick=()=>abrirChat('triagem');
+$('irFollow').onclick=()=>abrirChat('follow');
 $('voltarTopo').onclick=()=>mostrar('kv');
 $('voltarKv').onclick=()=>mostrar('kv');
 $('novaConversa').onclick=()=>{resetChat();abrirChat()};
 $('abrirPainel').onclick=()=>$('painel').classList.add('aberto');
 $('fecharPainel').onclick=()=>$('painel').classList.remove('aberto');
 
-$('formulario').onsubmit=async e=>{
-  e.preventDefault();const txt=$('entrada').value.trim();if(!txt)return;
-  add(txt,'lead');$('entrada').value='';$('enviar').disabled=true;$('statusTopo').textContent='digitando…';
+$('formulario').onsubmit=e=>{e.preventDefault();const txt=$('entrada').value.trim();if(!txt)return;$('entrada').value='';enviar(txt,true)};
+function corpo(txt){if(modo==='follow')return{sessionId,mensagem:txt,etapa:$('fEtapa').value,dias_desde_procedimento:String(DIAS[$('fEtapa').value]),nome:$('fNome').value,procedimento:$('fProc').value,detalhes_procedimento:$('fDet').value,usa_placa:$('fPlaca').value,orientacoes_pos:$('fOri').value,google_review_link:$('fLink').value};
+  return{sessionId,mensagem:(primeira?'[Contexto: a mensagem automática de boas-vindas já perguntou "Como posso te chamar?". A resposta do lead vem a seguir.]\n':'')+txt,nome_whatsapp:$('cfgNome').value.trim(),telefone:$('cfgTelefone').value.trim(),origem:$('cfgOrigem').value.trim()}}
+async function enviar(txt,mostra){
+  if(mostra)add(txt,'lead');$('enviar').disabled=true;$('statusTopo').textContent='digitando…';
   const dig=add('digitando…','agente dig');
   try{
-    const r=await fetch(WEBHOOK_URL,{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({sessionId,mensagem:(primeira?'[Contexto: a mensagem automática de boas-vindas já perguntou "Como posso te chamar?". A resposta do lead vem a seguir.]\n':'')+txt,nome_whatsapp:$('cfgNome').value.trim(),telefone:$('cfgTelefone').value.trim(),origem:$('cfgOrigem').value.trim()})});
+    const r=await fetch(URLS[modo],{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(corpo(txt))});
     if(!r.ok)throw new Error('HTTP '+r.status);
     const d=await r.json();dig.remove();primeira=false;
     if(d.resposta_whatsapp)add(d.resposta_whatsapp,'agente');
     const st=d.status||'em_andamento';$('selo').textContent=st;
-    $('resumo').textContent=(d.triagem&&d.triagem.resumo_para_atendente)||'Triagem em andamento.';
+    const info=d.triagem||d.followup;$('resumo').textContent=(info&&(info.resumo_para_atendente||info.resumo_para_equipe))||'Em andamento.';
     $('json').textContent=JSON.stringify(d,null,2);
-    if(st!=='em_andamento')add('Triagem encerrada ('+st+'). Use "Nova conversa" para testar de novo.','aviso');
+    if(['concluida','etapa_concluida','transferir','transferir_urgente','alerta'].includes(st))add('Conversa encerrada ('+st+'). Use "Nova conversa" para testar de novo.','aviso');
   }catch(err){dig.remove();add('Não consegui falar com o agente ('+err.message+').','aviso')}
   finally{$('enviar').disabled=false;$('statusTopo').textContent='online';$('entrada').focus()}
-};
+}
 </script>
 </body>
 </html>
